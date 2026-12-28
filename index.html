@@ -55,7 +55,26 @@ border:1px solid #8a6420;border-radius:10px;padding:10px 12px;z-index:6;font-siz
 #detail.row{color:#c6d8f5;line-height:1.6}
 #hint{position:absolute;bottom:10px;right:12px;font-size:12px;color:#7d97bd;z-index:5;
 text-shadow:0 0 6px #000}
-@media(max-width:700px){#panel{width:210px}#detail{width:210px}#title{font-size:15px}}
+#legendHead{display:none}
+@media(max-width:700px){
+#title{font-size:15px}
+#subtitle{font-size:11px;max-width:68vw}
+#hint{display:none}
+#panel{left:8px;right:8px;top:auto;bottom:8px;width:auto;box-sizing:border-box;
+max-height:44px;overflow:hidden;padding:10px 12px}
+#panel.open{max-height:55vh;overflow-y:auto}
+#panel h2{margin:0;cursor:pointer}
+#panel h2::after{content:" ▸"}
+#panel.open h2::after{content:" ▾"}
+#legend{left:8px;bottom:60px;max-width:calc(100% - 16px);box-sizing:border-box;padding:7px 10px}
+#legendHead{display:block;cursor:pointer;font-weight:bold}
+#legendHead::after{content:" ▸"}
+#legend.open #legendHead::after{content:" ▾"}
+#legendBody{display:none}
+#legend.open #legendBody{display:block}
+#detail{left:8px;right:8px;width:auto;box-sizing:border-box;top:58px;
+max-height:42vh;overflow-y:auto}
+}
 </style>
 </head>
 <body>
@@ -856,7 +875,7 @@ summary_en:"The first fast radio burst found to repeat (toward Auriga, in a dwar
 const I18N = {
 ja:{title:"宇宙速報 天球マップ",
 subtitle:"GRB・重力波・超新星・ニュートリノ・FRBの発生場所を天球上にプロット（試作v1・サンプルデータ）",
-panel:"イベント一覧（新しい順）", mock:"モック",
+panel:"イベント一覧（新しい順）", mock:"モック", legendTitle:"種類・凡例",
 legend:'<span class="dot" style="background:#ffb84d"></span>GRB（円＝誤差半径）<br>'+
 '<span class="dot" style="background:#4dd2ff"></span>重力波（円＝位置領域の等価半径）<br>'+
 '<span class="dia"></span>超新星（位置精度が高いため誤差円なし）<br>'+
@@ -872,7 +891,7 @@ ago:h=>h<1?Math.round(h*60)+"分前":h<48?h.toFixed(1)+"時間前":(h/24).toFixe
 years:y=>y.toFixed(1)+"年前"},
 en:{title:"Cosmic Transient Sky Map",
 subtitle:"Plotting GRB, gravitational-wave, supernova, neutrino and FRB locations on the celestial sphere (prototype v1, sample data)",
-panel:"Events (newest first)", mock:"MOCK",
+panel:"Events (newest first)", mock:"MOCK", legendTitle:"Types & legend",
 legend:'<span class="dot" style="background:#ffb84d"></span>GRB (circle = error radius)<br>'+
 '<span class="dot" style="background:#4dd2ff"></span>Gravitational wave (circle = equivalent radius of localization region)<br>'+
 '<span class="dia"></span>Supernova (precise position, no error circle)<br>'+
@@ -1140,10 +1159,11 @@ document.documentElement.lang = lang;
 document.getElementById("title").textContent = t.title;
 document.getElementById("subtitle").textContent = t.subtitle;
 document.getElementById("panelTitle").textContent = t.panel;
-document.getElementById("legend").innerHTML = t.legend + "<br>" +
+document.getElementById("legend").innerHTML =
+'<div id="legendHead">'+t.legendTitle+'</div><div id="legendBody">' + t.legend + "<br>" +
 ["GRB","GW","SN","NU","FRB"].map(k=>'<label><input type="checkbox" data-layer="'+k+'"'+
 (layerOn[k]?" checked":"")+"> "+t.layer[k]+"</label>").join("") +
-'<br><label><input type="checkbox" data-minor'+(showMinor?" checked":"")+"> "+t.minor+"</label>";
+'<br><label><input type="checkbox" data-minor'+(showMinor?" checked":"")+"> "+t.minor+"</label></div>";
 document.querySelectorAll("#legend input[data-layer]").forEach(cb=>{
 cb.onchange = ()=>{
 layerOn[cb.dataset.layer] = cb.checked;
@@ -1204,11 +1224,20 @@ lang==="ja"? e.summary_ja: e.summary_en;
 function select(e, move){
 selected = e;
 if(move) flyTo(e.ra_deg, e.dec_deg);
+if(innerWidth <= 700) document.getElementById("panel").classList.remove("open");
 renderUI();
 }
 document.getElementById("langBtn").onclick = ()=>{
 lang = lang==="ja"? "en": "ja"; renderUI();
 };
+/* スマホでは一覧・凡例を折りたたみ（初期は閉じ、見出しタップで開閉） */
+document.getElementById("panelTitle").onclick = ()=>{
+document.getElementById("panel").classList.toggle("open");
+};
+document.getElementById("legend").addEventListener("click", ev=>{
+if(ev.target.id === "legendHead")
+document.getElementById("legend").classList.toggle("open");
+});
 
 /* ===== 起動:?event=ID ディープリンク ===== */
 applyLayers(); // 初期状態で minor を隠す
