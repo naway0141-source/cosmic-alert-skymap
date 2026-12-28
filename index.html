@@ -110,7 +110,7 @@ const CONSTS=[{"code": "And", "ja": "アンドロメダ座", "en": "Andromeda", 
 将来はシート「GRB・重力波記録」からこの形式で読む前提。
 id, kind("GRB"|"GW"|"SN"|"NU"|"FRB"), importance("major"|"minor", 省略時major), source,
 time_utc(ISO), ra_deg, dec_deg, err_deg,
-summary_ja, summary_en。mock:true はデモ用モック（hours_ago で相対時刻）。 */
+summary_ja, summary_en。実データ（GCN経由）のみ表示。 */
 const LIVE_EVENTS = [
  {
   "id": "817118233",
@@ -797,85 +797,12 @@ const LIVE_EVENTS = [
   "summary_en": "Fermi GBM 飛行位置 / RA 31.3667, Dec 48.5500（誤差 14.3667）"
  }
 ];
-const EVENTS = [...LIVE_EVENTS,
-{id:"MOCK-GRB-FERMI-001",kind:"GRB",importance:"major",source:"Fermi GBM",mock:true,hours_ago:2,
-ra_deg:83.6,dec_deg:22.0,err_deg:7,
-summary_ja:"Fermi GBMの大きな誤差円の表示例（おうし座付近）。",
-summary_en:"[Mock] Example of a large Fermi GBM error circle (near Taurus)."},
-{id:"MOCK-GW-001",kind:"GW",importance:"minor",source:"LIGO/Virgo/KAGRA",mock:true,hours_ago:30,
-ra_deg:250.0,dec_deg:-30.0,err_deg:12,
-summary_ja:"重力波の位置領域の表示例（等価半径の円、将来は等高線）。小イベント（minor）の表示例で、デフォルトでは非表示。",
-summary_en:"[Mock] Example gravitational-wave localization region (equivalent-radius circle; contours in future). Also the minor-event example: hidden by default."},
-{id:"MOCK-GRB-SWIFT-001",kind:"GRB",importance:"major",source:"Swift BAT",mock:true,hours_ago:96,
-ra_deg:310.0,dec_deg:45.0,err_deg:0.05,
-summary_ja:"Swift BATの数分角の誤差（ほぼ点）の表示例。",
-summary_en:"[Mock] Example Swift BAT localization (arcminutes, nearly a point)."},
-{id:"GRB 221009A",kind:"GRB",importance:"major",source:"Swift XRT",time_utc:"2022-10-09T13:16:59Z",
-ra_deg:288.2645,dec_deg:19.7735,err_deg:0.01,
-summary_ja:"観測史上最強クラス「BOAT」。位置はSwift XRT（秒角級）。",
-summary_en:"The 'BOAT', among the brightest GRBs ever recorded. Position from Swift XRT (arcsecond scale)."},
-{id:"GW170817",kind:"GW",importance:"major",source:"LIGO/Virgo",time_utc:"2017-08-17T12:41:04Z",
-ra_deg:197.4504,dec_deg:-23.3815,err_deg:3.0,
-summary_ja:"連星中性子星合体。母銀河NGC 4993の位置、円は90%信頼領域（約28平方度）の等価半径。",
-summary_en:"Binary neutron-star merger. Position of host galaxy NGC 4993; circle is the equivalent radius of the 90% credible region (~28 sq deg)."},
-{id:"GRB 170817A",kind:"GRB",importance:"major",source:"Fermi GBM",time_utc:"2017-08-17T12:41:06Z",
-ra_deg:197.4504,dec_deg:-23.3815,err_deg:8,
-summary_ja:"GW170817の1.7秒後に検出された短時間GRB。位置は母銀河、誤差円は模式図。",
-summary_en:"Short GRB detected 1.7 s after GW170817. Position is the host galaxy; error circle is schematic."},
-{id:"GRB 130427A",kind:"GRB",importance:"major",source:"Swift XRT",time_utc:"2013-04-27T07:47:06Z",
-ra_deg:173.1368,dec_deg:27.6991,err_deg:0.01,
-summary_ja:"近傍（z=0.34）で非常に明るかった長時間GRB。位置はSwift XRT。",
-summary_en:"Very bright nearby (z=0.34) long GRB. Position from Swift XRT."},
-{id:"GRB 090423",kind:"GRB",importance:"major",source:"Swift XRT",time_utc:"2009-04-23T07:55:19Z",
-ra_deg:148.8878,dec_deg:18.1497,err_deg:0.01,
-summary_ja:"赤方偏移z=8.2、当時の最遠方天体記録。位置はSwift XRT。",
-summary_en:"Redshift z=8.2, then the most distant object known. Position from Swift XRT."},
-{id:"SN 2023ixf",kind:"SN",importance:"major",source:"M101",time_utc:"2023-05-19T00:00:00Z",
-ra_deg:210.9107,dec_deg:54.3117,err_deg:0,
-summary_ja:"回転花火銀河M101（おおぐま座）に現れたII型超新星。発見日2023-05-19、最大約11等。位置はSIMBAD公知値。",
-summary_en:"Type II supernova in the Pinwheel Galaxy M101 (Ursa Major), discovered 2023-05-19, peaked near mag 11. Position: SIMBAD."},
-{id:"SN 2016gkg",kind:"SN",importance:"major",source:"NGC 613",time_utc:"2016-09-20T00:00:00Z",
-ra_deg:23.5603,dec_deg:-29.4403,err_deg:0,
-summary_ja:"ちょうこくしつ座の銀河NGC 613のIIb型超新星。発見日2016-09-20。位置はSIMBAD公知値。",
-summary_en:"Type IIb supernova in NGC 613 (Sculptor), discovered 2016-09-20. Position: SIMBAD."},
-{id:"SN 2014J",kind:"SN",importance:"major",source:"M82",time_utc:"2014-01-21T00:00:00Z",
-ra_deg:148.9255,dec_deg:69.6739,err_deg:0,
-summary_ja:"葉巻銀河M82（おおぐま座）のIa型超新星。発見日2014-01-21、最大約10.5等。位置はSIMBAD公知値。",
-summary_en:"Type Ia supernova in the Cigar Galaxy M82 (Ursa Major), discovered 2014-01-21, peaked near mag 10.5. Position: SIMBAD."},
-{id:"SN 2011fe",kind:"SN",importance:"major",source:"M101",time_utc:"2011-08-24T00:00:00Z",
-ra_deg:210.7738,dec_deg:54.2737,err_deg:0,
-summary_ja:"回転花火銀河M101のIa型超新星。発見日2011-08-24、最大約10等。位置はSIMBAD公知値。",
-summary_en:"Type Ia supernova in M101, discovered 2011-08-24, peaked near mag 10. Position: SIMBAD."},
-{id:"SN 1987A",kind:"SN",importance:"major",source:"LMC",time_utc:"1987-02-23T00:00:00Z",
-ra_deg:83.8666,dec_deg:-69.2698,err_deg:0,
-summary_ja:"大マゼラン雲（かじき座）の超新星。発見日1987-02-23、約400年ぶりの肉眼超新星（最大約3等）。位置はSIMBAD公知値。",
-summary_en:"Supernova in the Large Magellanic Cloud (Dorado), discovered 1987-02-23; first naked-eye supernova in ~400 years (peak ~mag 3). Position: SIMBAD."},
-{id:"IceCube-191001A",kind:"NU",importance:"major",source:"IceCube Gold",time_utc:"2019-10-01T20:09:18Z",
-ra_deg:314.08,dec_deg:12.94,err_deg:2.9,
-summary_ja:"約0.2 PeVのGold級ニュートリノ（天体起源確率約59%）。円は90%信頼領域（約25平方度）の等価半径。潮汐破壊現象AT2019dsgが対応天体候補とされた。",
-summary_en:"~0.2 PeV Gold neutrino alert (~59% astrophysical). Circle is the equivalent radius of the 90% region (~25 sq deg). Tidal disruption event AT2019dsg was proposed as a counterpart."},
-{id:"IceCube-170922A",kind:"NU",importance:"major",source:"IceCube",time_utc:"2017-09-22T20:54:30Z",
-ra_deg:77.43,dec_deg:5.72,err_deg:0.8,
-summary_ja:"約290 TeVのニュートリノ。誤差領域内にフレア中のブレーザーTXS 0506+056（おうし座方向）が見つかり、マルチメッセンジャー天文学の金字塔となった。",
-summary_en:"~290 TeV neutrino. The flaring blazar TXS 0506+056 lay inside the error region: a landmark of multi-messenger astronomy."},
-{id:"FRB 20200120E",kind:"FRB",importance:"major",source:"CHIME/FRB・VLBI",time_utc:"2020-01-20T00:00:00Z",
-ra_deg:149.4778,dec_deg:68.8189,err_deg:0.001,
-summary_ja:"繰り返し高速電波バースト。M81銀河（おおぐま座）の球状星団の中に位置が特定された珍しい例。発見日2020-01-20、位置はVLBI公知値。",
-summary_en:"Repeating fast radio burst localized to a globular cluster in M81 (Ursa Major). Discovered 2020-01-20; VLBI position."},
-{id:"FRB 20180916B",kind:"FRB",importance:"major",source:"CHIME/FRB・VLBI",time_utc:"2018-09-16T00:00:00Z",
-ra_deg:29.5031,dec_deg:65.7168,err_deg:0.001,
-summary_ja:"約16.35日周期で活動する繰り返し高速電波バースト（カシオペヤ座方向）。発見日2018-09-16、位置はVLBI公知値。",
-summary_en:"Repeating fast radio burst with a ~16.35-day activity cycle (toward Cassiopeia). Discovered 2018-09-16; VLBI position."},
-{id:"FRB 20121102A",kind:"FRB",importance:"major",source:"Arecibo・VLBI",time_utc:"2012-11-02T00:00:00Z",
-ra_deg:82.9946,dec_deg:33.1479,err_deg:0.001,
-summary_ja:"史上初めて繰り返しが確認された高速電波バースト（ぎょしゃ座方向、z=0.193の矮小銀河）。発見日2012-11-02、位置はVLBI公知値。",
-summary_en:"The first fast radio burst found to repeat (toward Auriga, in a dwarf galaxy at z=0.193). Discovered 2012-11-02; VLBI position."}
-];
+const EVENTS = [...LIVE_EVENTS];
 
 const I18N = {
 ja:{title:"宇宙速報 天球マップ",
-subtitle:"GRB・重力波・超新星・ニュートリノ・FRBの発生場所を天球上にプロット（試作v1・サンプルデータ）",
-panel:"イベント一覧（新しい順）", mock:"モック", legendTitle:"種類・凡例",
+subtitle:"GRB・重力波・超新星・ニュートリノ・FRBの発生場所を天球上にプロット（GCN実データ・毎時更新）",
+panel:"イベント一覧（新しい順）", legendTitle:"種類・凡例",
 legend:'<span class="dot" style="background:#ffb84d"></span>GRB（円＝誤差半径）<br>'+
 '<span class="dot" style="background:#4dd2ff"></span>重力波（円＝位置領域の等価半径）<br>'+
 '<span class="dia"></span>超新星（位置精度が高いため誤差円なし）<br>'+
@@ -890,8 +817,8 @@ time:"発生時刻", pos:"位置", err:"誤差半径", age:"経過",
 ago:h=>h<1?Math.round(h*60)+"分前":h<48?h.toFixed(1)+"時間前":(h/24).toFixed(1)+"日前",
 years:y=>y.toFixed(1)+"年前"},
 en:{title:"Cosmic Transient Sky Map",
-subtitle:"Plotting GRB, gravitational-wave, supernova, neutrino and FRB locations on the celestial sphere (prototype v1, sample data)",
-panel:"Events (newest first)", mock:"MOCK", legendTitle:"Types & legend",
+subtitle:"Plotting GRB, gravitational-wave, supernova, neutrino and FRB locations on the celestial sphere (live GCN data, updated hourly)",
+panel:"Events (newest first)", legendTitle:"Types & legend",
 legend:'<span class="dot" style="background:#ffb84d"></span>GRB (circle = error radius)<br>'+
 '<span class="dot" style="background:#4dd2ff"></span>Gravitational wave (circle = equivalent radius of localization region)<br>'+
 '<span class="dia"></span>Supernova (precise position, no error circle)<br>'+
@@ -908,10 +835,10 @@ years:y=>y.toFixed(1)+" yr ago"}
 };
 let lang = new URLSearchParams(location.search).get("lang")==="en" ? "en" : "ja";
 
-/* ===== 時刻の確定（モックは相対時刻） ===== */
+/* ===== 時刻の確定 ===== */
 const now = Date.now();
 EVENTS.forEach(e=>{
-e.t = e.mock? now - e.hours_ago*3600e3: Date.parse(e.time_utc);
+e.t = Date.parse(e.time_utc);
 e.age_h = (now - e.t)/3600e3;
 });
 EVENTS.sort((a,b)=>b.t-a.t);
@@ -1189,7 +1116,7 @@ e.kind==="NU"? '<span class="tri"></span>':
 e.kind==="FRB"? '<span class="ring"></span>':
 '<span class="dot" style="background:#'+
 COLORS[e.kind].toString(16).padStart(6,"0")+'"></span>')+
-'<span class="id"></span>'+(e.mock?'<span class="badge">'+t.mock+'</span>':'')+
+'<span class="id"></span>'+
 (e.importance==="minor"?'<span class="badge" style="background:#3a4a6a;color:#c6d8f5">'+t.minorBadge+'</span>':'')+
 '<div class="meta"></div>';
 d.querySelector(".id").textContent = e.id;
@@ -1211,7 +1138,7 @@ const e = selected;
 box.style.display = "block";
 box.innerHTML = "<h2></h2>"+
 '<div class="row">'+t.kind[e.kind]+" / "+e.source+
-(e.mock?' <span class="badge">'+t.mock+"</span>":"")+
+
 (e.importance==="minor"?' <span class="badge" style="background:#3a4a6a;color:#c6d8f5">'+t.minorBadge+"</span>":"")+"</div>"+
 '<div class="row">'+t.time+": "+new Date(e.t).toISOString().replace("T"," ").slice(0,19)+" UTC ("+fmtAge(e)+")</div>"+
 '<div class="row">'+t.pos+": RA "+fmtRA(e.ra_deg)+" Dec "+fmtDec(e.dec_deg)+"</div>"+
