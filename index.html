@@ -33,8 +33,12 @@ border:3px solid #ffe14d;border-radius:50%}
 align-items:flex-start;padding:10px 14px;pointer-events:none;z-index:5}
 #title{font-size:18px;font-weight:bold;text-shadow:0 0 6px #000}
 #subtitle{font-size:12px;color:#9db8dd;text-shadow:0 0 6px #000;margin-top:2px}
-#langBtn{pointer-events:auto;background:rgba(20,35,65,.85);color:#dbe7ff;
+#btns{display:flex;gap:8px;flex:none}
+#langBtn,#tiltBtn{pointer-events:auto;background:rgba(20,35,65,.85);color:#dbe7ff;
 border:1px solid #3a5a8f;border-radius:6px;padding:6px 14px;font-size:14px;cursor:pointer}
+#tiltBtn{display:none}
+#tiltBtn.on{background:rgba(122,84,20,.9);border-color:#ffb84d;color:#ffe9c4}
+#tiltBtn:disabled{opacity:.45;cursor:default}
 #panel{position:absolute;right:10px;top:64px;width:300px;max-height:calc(100% - 150px);
 overflow-y:auto;background:rgba(8,14,28,.82);border:1px solid #2a4470;border-radius:10px;
 padding:10px 12px;z-index:5;font-size:13px}
@@ -58,7 +62,8 @@ text-shadow:0 0 6px #000}
 #legendHead{display:none}
 @media(max-width:700px){
 #title{font-size:15px}
-#subtitle{font-size:11px;max-width:68vw}
+#subtitle{font-size:11px;max-width:52vw}
+#langBtn,#tiltBtn{padding:6px 9px;font-size:13px}
 #hint{display:none}
 #panel{left:8px;right:8px;top:auto;bottom:8px;width:auto;box-sizing:border-box;
 max-height:44px;overflow:hidden;padding:10px 12px}
@@ -82,7 +87,7 @@ max-height:42vh;overflow-y:auto}
 <div id="labels"></div>
 <div id="ui">
 <div><div id="title"></div><div id="subtitle"></div></div>
-<button id="langBtn">EN</button>
+<div id="btns"><button id="tiltBtn"></button><button id="langBtn">EN</button></div>
 </div>
 <div id="detail"></div>
 <div id="panel"><h2 id="panelTitle"></h2><div id="evList"></div></div>
@@ -809,7 +814,8 @@ legend:'<span class="dot" style="background:#ffb84d"></span>GRB（円＝誤差�
 '<span class="tri"></span>ニュートリノ（円＝誤差半径、1°前後）<br>'+
 '<span class="ring"></span>高速電波バーストFRB（円＝誤差半径）<br>'+
 '新しいイベントほど明るく、最新は脈動します',
-hint:"ドラッグで回転 / ホイールでズーム",
+hint:"ドラッグで回転 / ホイール・ピンチでズーム",
+tilt:"傾き操作", tiltOn:"傾き操作中", tiltDenied:"傾き不可",
 kind:{GRB:"ガンマ線バースト",GW:"重力波",SN:"超新星",NU:"ニュートリノ",FRB:"高速電波バースト"},
 layer:{GRB:"GRB",GW:"重力波",SN:"超新星",NU:"ニュートリノ",FRB:"FRB"},
 minor:"小イベントも表示", minorBadge:"小イベント",
@@ -825,7 +831,8 @@ legend:'<span class="dot" style="background:#ffb84d"></span>GRB (circle = error 
 '<span class="tri"></span>Neutrino (circle = error radius, ~1 deg)<br>'+
 '<span class="ring"></span>Fast radio burst (circle = error radius)<br>'+
 'Newer events are brighter; the latest pulses',
-hint:"Drag to rotate / scroll to zoom",
+hint:"Drag to rotate / scroll or pinch to zoom",
+tilt:"Tilt", tiltOn:"Tilting", tiltDenied:"Tilt N/A",
 kind:{GRB:"Gamma-ray burst",GW:"Gravitational wave",SN:"Supernova",NU:"Neutrino",FRB:"Fast radio burst"},
 layer:{GRB:"GRB",GW:"GW",SN:"Supernova",NU:"Neutrino",FRB:"FRB"},
 minor:"Show minor events", minorBadge:"MINOR",
@@ -1042,29 +1049,115 @@ el.style.left = (p.x*0.5+0.5)*innerWidth + "px";
 el.style.top = (-p.y*0.5+0.5)*innerHeight + (dy||0) + "px";
 }
 
-/* ===== カメラ操作（ドラッグ回転・ホイールズーム） ===== */
+/* ===== カメラ操作（ドラッグ回転・ホイール／ピンチズーム・傾き） ===== */
 let lon = 280, lat = 15, fov = 60, fly = null;
+let tiltMode = false, tiltOffset = null, tiltTarget = null;
 function applyCam(){
-const t = vec(lon, lat, 1);
 camera.position.set(0,0,0);
-camera.lookAt(t);
+if(tiltMode && tiltTarget){
+camera.quaternion.slerp(tiltTarget, 0.35);
+} else {
+camera.lookAt(vec(lon, lat, 1));
+}
 camera.fov = fov; camera.updateProjectionMatrix();
 }
 let drag = null;
+const pointers = new Map();
+let pinchDist = 0;
 const view = document.getElementById("view");
-view.addEventListener("pointerdown", ev=>{ drag = {x:ev.clientX, y:ev.clientY}; fly = null;});
+view.addEventListener("pointerdown", ev=>{
+pointers.set(ev.pointerId, {x:ev.clientX, y:ev.clientY});
+fly = null;
+if(pointers.size === 2){
+const p = [...pointers.values()];
+pinchDist = Math.hypot(p[0].x-p[1].x, p[0].y-p[1].y);
+drag = null;
+} else if(pointers.size === 1 && !tiltMode){
+drag = {x:ev.clientX, y:ev.clientY};
+}
+});
 addEventListener("pointermove", ev=>{
-if(!drag) return;
+if(pointers.has(ev.pointerId))
+pointers.set(ev.pointerId, {x:ev.clientX, y:ev.clientY});
+if(pointers.size === 2){
+const p = [...pointers.values()];
+const d = Math.hypot(p[0].x-p[1].x, p[0].y-p[1].y);
+if(pinchDist > 0 && d > 0)
+fov = Math.max(18, Math.min(100, fov * pinchDist / d));
+pinchDist = d;
+return;
+}
+if(!drag || tiltMode) return;
 const k = fov/60;
 lon = (lon + (ev.clientX-drag.x)*0.12*k + 360) % 360;
 lat = Math.max(-89, Math.min(89, lat + (ev.clientY-drag.y)*0.12*k));
 drag = {x:ev.clientX, y:ev.clientY};
 });
-addEventListener("pointerup", ()=>drag=null);
+function endPointer(ev){
+pointers.delete(ev.pointerId);
+if(pointers.size < 2) pinchDist = 0;
+if(pointers.size === 1 && !tiltMode){
+const p = [...pointers.values()][0];
+drag = {x:p.x, y:p.y};
+} else if(pointers.size === 0) drag = null;
+}
+addEventListener("pointerup", endPointer);
+addEventListener("pointercancel", endPointer);
 view.addEventListener("wheel", ev=>{
 ev.preventDefault();
 fov = Math.max(18, Math.min(100, fov + Math.sign(ev.deltaY)*4));
 },{passive:false});
+/* 傾き（DeviceOrientation）: 有効化した瞬間の向きを基準に相対回転。
+   iOSは許可ダイアログが要るためボタンで有効化する。 */
+const tiltBtn = document.getElementById("tiltBtn");
+const tiltSupported = "DeviceOrientationEvent" in window && navigator.maxTouchPoints > 0;
+if(tiltSupported) tiltBtn.style.display = "block";
+function deviceQuat(ev){
+const d = Math.PI/180;
+const e = new THREE.Euler((ev.beta||0)*d, (ev.alpha||0)*d, -(ev.gamma||0)*d, "YXZ");
+const q = new THREE.Quaternion().setFromEuler(e);
+q.multiply(new THREE.Quaternion(-Math.sqrt(0.5),0,0,Math.sqrt(0.5)));
+const ang = (screen.orientation && screen.orientation.angle) || window.orientation || 0;
+q.multiply(new THREE.Quaternion().setFromAxisAngle(
+new THREE.Vector3(0,0,1), -ang*d));
+return q;
+}
+function onTilt(ev){
+if(ev.alpha === null || ev.beta === null) return;
+const q = deviceQuat(ev);
+if(!tiltOffset){
+applyCam();
+tiltOffset = camera.quaternion.clone().multiply(q.clone().invert());
+}
+tiltTarget = tiltOffset.clone().multiply(q);
+}
+function setTilt(on){
+tiltMode = on;
+tiltOffset = null; tiltTarget = null; drag = null; fly = null;
+if(on) addEventListener("deviceorientation", onTilt);
+else {
+removeEventListener("deviceorientation", onTilt);
+/* 傾きで向いていた方向を lon/lat に引き継いでドラッグへ戻す */
+const dir = camera.getWorldDirection(new THREE.Vector3());
+lon = (Math.atan2(-dir.z, dir.x)*180/Math.PI + 360) % 360;
+lat = Math.asin(Math.max(-1, Math.min(1, dir.y)))*180/Math.PI;
+}
+tiltBtn.classList.toggle("on", on);
+tiltBtn.textContent = I18N[lang][on? "tiltOn": "tilt"];
+}
+tiltBtn.onclick = async ()=>{
+if(tiltMode){ setTilt(false); return;}
+if(typeof DeviceOrientationEvent.requestPermission === "function"){
+let res = "denied";
+try{ res = await DeviceOrientationEvent.requestPermission(); }catch(_){}
+if(res !== "granted"){
+tiltBtn.textContent = I18N[lang].tiltDenied;
+tiltBtn.disabled = true;
+return;
+}
+}
+setTilt(true);
+};
 function flyTo(ra, dec){
 let dLon = ((ra - lon + 540) % 360) - 180;
 fly = {fromLon:lon, fromLat:lat, dLon, toLat:dec, t0:performance.now()};
@@ -1106,6 +1199,8 @@ applyLayers(); renderUI();
 };
 document.getElementById("hint").textContent = t.hint;
 document.getElementById("langBtn").textContent = lang==="ja"? "EN": "日本語";
+if(!tiltBtn.disabled)
+tiltBtn.textContent = I18N[lang][tiltMode? "tiltOn": "tilt"];
 const list = document.getElementById("evList");
 list.innerHTML = "";
 EVENTS.filter(isVisible).forEach(e=>{
@@ -1150,6 +1245,7 @@ lang==="ja"? e.summary_ja: e.summary_en;
 }
 function select(e, move){
 selected = e;
+if(move && tiltMode) setTilt(false);
 if(move) flyTo(e.ra_deg, e.dec_deg);
 if(innerWidth <= 700) document.getElementById("panel").classList.remove("open");
 renderUI();
