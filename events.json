@@ -694,5 +694,17 @@
   "err_deg": 13.6167,
   "summary_ja": "Fermi GBM 飛行位置 / RA 325.2000, Dec -36.9500（誤差 13.6167）",
   "summary_en": "Fermi GBM 飛行位置 / RA 325.2000, Dec -36.9500（誤差 13.6167）"
+ },
+ {
+  "id": "820244386",
+  "kind": "GRB",
+  "importance": "major",
+  "source": "Fermi GBM",
+  "time_utc": "2026-12-29T13:39:41.45",
+  "ra_deg": 277.6833,
+  "dec_deg": -26.9833,
+  "err_deg": 11.7167,
+  "summary_ja": "Fermi GBM 飛行位置 / RA 277.6833, Dec -26.9833（誤差 11.7167）",
+  "summary_en": "Fermi GBM 飛行位置 / RA 277.6833, Dec -26.9833（誤差 11.7167）"
  }
 ]
